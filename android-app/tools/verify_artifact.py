@@ -17,9 +17,13 @@ for digest in a.deny_signer_sha256+([a.expected_signer_sha256] if a.expected_sig
 if not a.allow_unsigned and not a.expected_signer_sha256:p.error('Production validation requires the owner-approved signer digest')
 result=verify(a.apk)
 def run(name,*args):
-    return subprocess.run([str(a.build_tools/name),*map(str,args)],capture_output=True,text=True,check=True).stdout
+    tool=a.build_tools/name
+    if not tool.exists():
+        for ext in ('.exe','.bat'):
+            if (a.build_tools/(name+ext)).exists(): tool=a.build_tools/(name+ext); break
+    return subprocess.run([str(tool),*map(str,args)],capture_output=True,text=True,check=True).stdout
 badging=run('aapt2','dump','badging',a.apk)
-for field in ["name='dev.sid.fiveberinspector'","minSdkVersion:'28'","targetSdkVersion:'36'","native-code: 'arm64-v8a'"]:
+for field in ["name='com.sinonchum.oppofindxesim'","minSdkVersion:'28'","targetSdkVersion:'36'","native-code: 'arm64-v8a'"]:
     if field not in badging:raise SystemExit('FAIL APK metadata: '+field)
 if 'application-debuggable' in badging:raise SystemExit('FAIL debuggable release')
 tree=run('aapt2','dump','xmltree',a.apk,'--file','AndroidManifest.xml')
@@ -40,7 +44,9 @@ if len(shizuku) != 1 or 'android.permission.INTERACT_ACROSS_USERS_FULL' not in s
 if 'ShizukuBootstrapService' in tree:raise SystemExit('FAIL bootstrap must not be an exported Android component')
 if not re.search(r'android:allowBackup\([^)]*\)=(?:false|\(type 0x12\)0x0)(?:\s|$)',tree):raise SystemExit('FAIL backup must be disabled')
 run('zipalign','-c','-P','16','4',a.apk)
-signed=subprocess.run([str(a.build_tools/'apksigner'),'verify','--verbose','--print-certs',str(a.apk)],capture_output=True,text=True)
+apksigner=a.build_tools/'apksigner'
+if not apksigner.exists() and (a.build_tools/'apksigner.bat').exists(): apksigner=a.build_tools/'apksigner.bat'
+signed=subprocess.run([str(apksigner),'verify','--verbose','--print-certs',str(a.apk)],capture_output=True,text=True)
 signers=re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})',signed.stdout)
 if signed.returncode==0:
     if len(signers)!=1:raise SystemExit('FAIL ambiguous signing identity')

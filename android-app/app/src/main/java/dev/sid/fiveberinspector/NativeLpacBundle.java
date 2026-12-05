@@ -20,7 +20,7 @@ import java.util.zip.ZipFile;
  * Requires UID 2000. Does not modify SIM, firmware, system partitions or root.
  */
 public final class NativeLpacBundle {
-    private static final String ROOT = "/data/local/tmp/fiveber-lpac-lab";
+    private static final String ROOT = "/data/local/tmp/oppo-find-x-esim-lpac";
     private static final String ASSET_DIR = "assets/fiveber-lpac/";
     private static final String[] FILES = {
         "lpac",
@@ -55,7 +55,7 @@ public final class NativeLpacBundle {
     private static boolean isInstalledPackagePath(String path) {
         return path != null && path.startsWith("/data/app/")
             && path.endsWith("/base.apk")
-            && path.contains("/dev.sid.fiveberinspector-")
+            && path.contains("/com.sinonchum.oppofindxesim-")
             && path.matches("/data/app/[A-Za-z0-9_~./+=-]+/base\\.apk")
             && new File(path).isFile();
     }
@@ -67,7 +67,7 @@ public final class NativeLpacBundle {
         // Fixed package lookup, NOT caller input or a general command shell.
         // The package manager itself returns the registered signed APK path.
         java.lang.Process lookup = new ProcessBuilder(
-            "/system/bin/pm", "path", "dev.sid.fiveberinspector")
+            "/system/bin/pm", "path", "com.sinonchum.oppofindxesim")
             .redirectErrorStream(true).start();
         try {
             if (!lookup.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) {

@@ -27,7 +27,7 @@ public final class OnDeviceAdbRestrictedClientOfflineTest {
     }
     static final byte[] ZERO=new byte[0];
     static final byte[] DEVICE="device::\u0000".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
-    static final String APK="/data/app/~~abc_123/dev.sid.fiveberinspector-XyZ/base.apk";
+    static final String APK="/data/app/~~abc_123/com.sinonchum.oppofindxesim-XyZ/base.apk";
     static byte[] greeting() throws IOException {
         return frame(OnDeviceAdbWirePacket.A_STLS,OnDeviceAdbWirePacket.A_STLS_VERSION,0,ZERO);
     }

@@ -10,7 +10,7 @@ import java.util.Locale;
 
 /** Fixed native download operation; credentials exist only for the active process, never in logs. */
 public final class PhoneProfileDownload {
-    private static final String ROOT="/data/local/tmp/fiveber-lpac-lab";
+    private static final String ROOT="/data/local/tmp/oppo-find-x-esim-lpac";
     private static final int TIMEOUT_SECONDS=240;
     private static final int MAX_MESSAGES=20000;
     private static final int MAX_JSON_LINE=9*1024*1024;

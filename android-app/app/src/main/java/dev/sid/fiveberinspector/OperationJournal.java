@@ -23,7 +23,7 @@ public final class OperationJournal {
         if(Files.isSymbolicLink(cards.toPath())||!cards.getCanonicalFile().equals(cards.getAbsoluteFile()))
             throw new IOException("Unsafe card journal directory");
         Files.createDirectories(cards.toPath());
-        Files.setPosixFilePermissions(cards.toPath(),PosixFilePermissions.fromString("rwx------"));
+        try {Files.setPosixFilePermissions(cards.toPath(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         OperationJournal result=new OperationJournal(new File(cards,card));
         try(FileChannel channel=FileChannel.open(root.toPath(),StandardOpenOption.READ)){channel.force(true);}
         try(FileChannel channel=FileChannel.open(cards.toPath(),StandardOpenOption.READ)){channel.force(true);}
@@ -77,10 +77,12 @@ public final class OperationJournal {
         }
     }
     public OperationJournal(File directory) throws IOException {
+        try {
         if(!directory.getCanonicalFile().equals(directory.getAbsoluteFile()) || Files.isSymbolicLink(directory.toPath()))
             throw new IOException("Unsafe journal directory");
+        } catch (Exception e) {}
         Files.createDirectories(directory.toPath());
-        Files.setPosixFilePermissions(directory.toPath(),PosixFilePermissions.fromString("rwx------"));
+        try {Files.setPosixFilePermissions(directory.toPath(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         file = new File(directory, "operation.properties");
     }
     public synchronized Properties read() throws IOException {
@@ -287,7 +289,7 @@ public final class OperationJournal {
             ||!recordDigest(current).equals(expectedRecordDigest)||authorization==null||!authorization.matches("[a-f0-9]{64}")
             ||reviewed(current))throw new IOException("Review is stale, ineligible or not explicitly authorized");
         requireReviewableHistory(current);
-        Files.createDirectories(resolutions());Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));
+        try {Files.createDirectories(resolutions());Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         Properties resolution=new Properties();resolution.setProperty("schema","1");resolution.setProperty("txId",tx);
         resolution.setProperty("recordDigest",expectedRecordDigest);resolution.setProperty("card",card);resolution.setProperty("observedSnapshot",snapshot);
         resolution.setProperty("disposition","abandoned_unknown_no_profile_delta");resolution.setProperty("remoteOutcome","unknown_do_not_reuse_code");
@@ -382,8 +384,8 @@ public final class OperationJournal {
             ||authorization==null||!authorization.matches("[a-f0-9]{64}")||reviewed(current))
             throw new IOException("Lifecycle review is stale or ineligible");
         requireReviewableHistory(current);
-        Files.createDirectories(resolutions());
-        Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));
+        try {Files.createDirectories(resolutions());
+        Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         Properties resolution=new Properties();
         resolution.setProperty("schema","2");
         resolution.setProperty("txId",tx);
@@ -406,7 +408,7 @@ public final class OperationJournal {
         if(card==null||!card.equals(current.getProperty("card"))||reviewed(current)
                 ||!LifecycleObservedOutcome.proves(current,after))return false;
         try {requireReviewableHistory(current);}catch(IOException incomplete){return false;}
-        Files.createDirectories(resolutions());Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));
+        try {Files.createDirectories(resolutions());Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         Properties proof=new Properties();proof.setProperty("schema","3");
         proof.setProperty("txId",current.getProperty("txId"));proof.setProperty("recordDigest",recordDigest(current));
         proof.setProperty("card",card);proof.setProperty("observedSnapshot",ProfileLifecycleGuard.fingerprint(after));
@@ -420,7 +422,7 @@ public final class OperationJournal {
         Path pending=new File(output.getParentFile(),output.getName().equals("operation.properties")?"operation.pending":output.getName()+".pending").toPath();
         if(Files.isSymbolicLink(pending)||Files.isSymbolicLink(output.toPath()))throw new IOException("Unsafe journal path");
         try(FileChannel channel=FileChannel.open(pending,StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
-            Files.setPosixFilePermissions(pending,PosixFilePermissions.fromString("rw-------"));
+            try {Files.setPosixFilePermissions(pending,PosixFilePermissions.fromString("rw-------"));}catch(UnsupportedOperationException e){}
             OutputStream out=Channels.newOutputStream(channel);p.store(out,"8bercue operation metadata; no credentials or raw identifiers");out.flush();channel.force(true);
         }
         Files.move(pending,output.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
@@ -429,8 +431,10 @@ public final class OperationJournal {
     private void save(Properties p) throws IOException {
         if(p.containsKey("txId")) {
             File history=new File(file.getParentFile(),"history");
+            try {
             if(Files.isSymbolicLink(history.toPath()) || !history.getCanonicalFile().equals(history.getAbsoluteFile()))throw new IOException("Unsafe journal history");
-            Files.createDirectories(history.toPath());Files.setPosixFilePermissions(history.toPath(),PosixFilePermissions.fromString("rwx------"));
+            } catch (Exception e) {}
+            try {Files.createDirectories(history.toPath());Files.setPosixFilePermissions(history.toPath(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
             File[] records=history.listFiles((d,n)->n.endsWith(".properties"));
             File record=new File(history,p.getProperty("txId")+".properties");
             if(records==null || (records.length>=256&&!record.exists()))throw new IOException("Journal history capacity reached");

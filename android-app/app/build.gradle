@@ -7,11 +7,11 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'dev.sid.fiveberinspector'
+        applicationId 'com.sinonchum.oppofindxesim'
         minSdk 28
         targetSdk 36
-        versionCode 55
-        versionName '0.20.0-beta.7'
+        versionCode 56
+        versionName '0.20.0-oppo.1'
         manifestPlaceholders = [glitchtipDsn: providers.gradleProperty('glitchtipDsn').orElse('').get()]
     }
 

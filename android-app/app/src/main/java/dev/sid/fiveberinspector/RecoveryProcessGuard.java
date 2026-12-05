@@ -4,14 +4,14 @@ import java.util.*;
 
 /** Fixed-scope recovery policy. Never terminates a native card worker or another app. */
 final class RecoveryProcessGuard {
- static final String NAME="8bercue-management-v1";
+ static final String NAME="oppo-esim-management-v1";
  static final class Worker {
   final int pid,uid,parent; final String name,exe,classpath,start;
   Worker(int pid,int uid,int parent,String name,String exe,String classpath,String start){
    this.pid=pid;this.uid=uid;this.parent=parent;this.name=name;this.exe=exe;this.classpath=classpath;this.start=start;
   }
   boolean management(){return NAME.equals(name);}
-  boolean nativeCard(){return "lpac".equals(name)||exe.startsWith("/data/local/tmp/fiveber-lpac-lab/");}
+  boolean nativeCard(){return "lpac".equals(name)||exe.startsWith("/data/local/tmp/oppo-find-x-esim-lpac/");}
   boolean same(Worker w){return w!=null&&pid==w.pid&&uid==w.uid&&parent==w.parent&&name.equals(w.name)&&exe.equals(w.exe)&&classpath.equals(w.classpath)&&start.equals(w.start);}
   void validate(){
    if(pid<2||uid!=2000||!management()||!("/system/bin/app_process64".equals(exe)||"/system/bin/app_process32".equals(exe))

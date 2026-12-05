@@ -47,7 +47,7 @@ public final class Connect {
     if (!ConnectionCommand.validApk(apk) || !apk.equals(NativeLpacBundle.installedApk()))
       throw new SecurityException("Companion artifact mismatch");
     Looper.prepareMainLooper();
-    try (SystemProviderBridge.Connection connection = SystemProviderBridge.acquire("dev.sid.fiveberinspector.companion")) {
+    try (SystemProviderBridge.Connection connection = SystemProviderBridge.acquire("com.sinonchum.oppofindxesim.companion")) {
       Object provider = connection.provider;
       boolean alreadyConnected=connected(provider);
       if(CardTransactionLock.persistentQuarantine()){
@@ -81,7 +81,7 @@ public final class Connect {
       }
       try {
         ProcessBuilder launch = new ProcessBuilder("/system/bin/nohup", "/system/bin/app_process", "/",
-            "--nice-name=8bercue-management-v1", "dev.sid.fiveberinspector.CompanionManagementStarter", "--connect-management");
+            "--nice-name=oppo-esim-management-v1", "dev.sid.fiveberinspector.CompanionManagementStarter", "--connect-management");
         launch.environment().put("CLASSPATH", apk);
         launch.redirectInput(new File("/dev/null")).redirectErrorStream(true).redirectOutput(log);
         Process child = launch.start();

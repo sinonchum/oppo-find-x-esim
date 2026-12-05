@@ -9,7 +9,7 @@ public final class CompanionManagementStarter {
    Class<?>[] t=m.getParameterTypes();
    if(!"call".equals(m.getName())||t.length!=5||t[1]!=String.class||t[2]!=String.class||t[3]!=String.class||t[4]!=Bundle.class)continue;
    Object caller=t[0]==String.class?"com.android.shell":attribution!=null&&t[0].getName().equals("android.content.AttributionSource")?attribution:null;
-   if(caller!=null)return (Bundle)m.invoke(provider,caller,"dev.sid.fiveberinspector.companion",method,null,extras);
+   if(caller!=null)return (Bundle)m.invoke(provider,caller,"com.sinonchum.oppofindxesim.companion",method,null,extras);
   }
   throw new UnsupportedOperationException("Provider interface unavailable");
  }
@@ -24,7 +24,7 @@ public final class CompanionManagementStarter {
  private static void run(String[]args)throws Exception {
   if(android.os.Process.myUid()!=2000||args.length!=1||!"--connect-management".equals(args[0]))throw new SecurityException("Explicit Shell bootstrap required");
   Looper.prepareMainLooper();
-  try(SystemProviderBridge.Connection connection=SystemProviderBridge.acquire("dev.sid.fiveberinspector.companion")) {
+  try(SystemProviderBridge.Connection connection=SystemProviderBridge.acquire("com.sinonchum.oppofindxesim.companion")) {
   Object provider=connection.provider;
   Bundle challenge=call(provider,CompanionBinderProvider.CHALLENGE_METHOD,new Bundle());
   if(challenge==null||challenge.getInt("protocol")!=CompanionBinderProvider.MANAGEMENT_VERSION||challenge.getInt("versionCode")!=BuildConfig.VERSION_CODE)

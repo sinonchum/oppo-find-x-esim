@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" formatted="false">"OPPO Find X eSIM"</string>
+    <string name="ui_paste_activation_code" formatted="false">"Paste activation code"</string>
+    <string name="ui_clipboard_empty" formatted="false">"Clipboard has no text to paste."</string>
+    <string name="ui_confirmation_code_detected" formatted="false">"Confirmation code required by this operator (e.g. Free Mobile 4-digit code)."</string>
     <string name="ui_connect_your_card" formatted="false">"Connect your card"</string>
       <string name="ui_an_operation_ended_while_this_screen_was_unavailable_verify_the" formatted="false">"An operation ended while this screen was unavailable. Verify the card before continuing; do not repeat the operation."</string>
     <string name="ui_needs_verification" formatted="false">Previous change not confirmed</string>

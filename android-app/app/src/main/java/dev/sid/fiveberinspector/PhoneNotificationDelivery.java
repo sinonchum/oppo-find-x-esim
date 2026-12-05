@@ -11,7 +11,7 @@ import java.util.*;
 
 /** One delivery attempt for a freshly verified install; acknowledged cleanup never sends HTTP. */
 public final class PhoneNotificationDelivery {
-  private static final File DIRECTORY=new File("/data/local/tmp/fiveber-lpac-lab/notifications");
+  private static final File DIRECTORY=new File("/data/local/tmp/oppo-find-x-esim-lpac/notifications");
   private static CleanupPlan pendingCleanup;
   static synchronized void discardCleanupPreview(){pendingCleanup=null;}
   private static final class CleanupPlan {
@@ -44,7 +44,7 @@ public final class PhoneNotificationDelivery {
   static JSONObject afterInstall(String reader,String card,String host,long sequence,String iccid) {
     try {
       requireShell();if(!CardTransactionLock.isActive()||!EnrolledWritePolicy.isAllowed(card))throw new SecurityException("Notification card not enrolled");
-      Properties operation=OperationJournal.forCard(new File("/data/local/tmp/fiveber-rescue-state"),card).read();
+      Properties operation=OperationJournal.forCard(new File("/data/local/tmp/oppo-find-x-esim-state"),card).read();
       if(!"2".equals(operation.getProperty("schema"))||!"running".equals(operation.getProperty("status"))
           ||!"download".equals(operation.getProperty("operation"))||!card.equals(operation.getProperty("card")))
         throw new SecurityException("Bound download journal required before notification");
@@ -75,7 +75,7 @@ public final class PhoneNotificationDelivery {
   }
   static JSONObject afterDeletion(String reader,String card,String iccid,Set<Long> before){
     if(before==null)return null;try{
-      Properties operation=OperationJournal.forCard(new File("/data/local/tmp/fiveber-rescue-state"),card).read();
+      Properties operation=OperationJournal.forCard(new File("/data/local/tmp/oppo-find-x-esim-state"),card).read();
       requireDeletionBinding(operation,card,iccid,"running");String host=approvedInstallHost(card,iccid);NotificationMetadataInventory.Entry selected=null;
       for(NotificationMetadataInventory.Entry entry:NotificationMetadataInventory.list(reader,card))if(!before.contains(entry.sequence)&&entry.operation==0x10&&entry.iccid.equals(iccid)&&entry.host.equals(host)){if(selected!=null)throw new SecurityException("Ambiguous new deletion notification");selected=entry;}
       if(selected==null)throw new SecurityException("No bound deletion notification");
@@ -91,7 +91,7 @@ public final class PhoneNotificationDelivery {
   /** Operator repair of one previously verified deletion. Not exposed as a Binder/RPC method. */
   static JSONObject recoverVerifiedDeletion(String reader,String card,String iccid,String transaction,long sequence)throws Exception {
     requireShell();if(transaction==null||!transaction.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))throw new SecurityException("Invalid deletion transaction");
-    Properties operation=OperationJournal.forCard(new File("/data/local/tmp/fiveber-rescue-state"),card).readTransaction(transaction);
+    Properties operation=OperationJournal.forCard(new File("/data/local/tmp/oppo-find-x-esim-state"),card).readTransaction(transaction);
     requireDeletionBinding(operation,card,iccid,"verified");
     for(CardProfileInventory.Entry entry:CardProfileInventory.list())if(entry.iccid.equals(iccid))throw new SecurityException("Deleted profile still present");
     String host=approvedInstallHost(card,iccid);if(host==null)throw new SecurityException("No prior approved install recipient");boolean found=false;

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" formatted="false">"OPPO Find X eSIM"</string>
+    <string name="ui_paste_activation_code" formatted="false">"粘贴激活码"</string>
+    <string name="ui_clipboard_empty" formatted="false">"剪贴板中没有可粘贴的文本。"</string>
+    <string name="ui_confirmation_code_detected" formatted="false">"该运营商要求输入确认码（例如 Free Mobile 4 位确认码）。"</string>
     <string name="ui_connect_your_card" formatted="false">"连接卡片"</string>
       <string name="ui_an_operation_ended_while_this_screen_was_unavailable_verify_the" formatted="false">"此页面不可用期间，一项操作已结束。请先核验卡片，再继续；不要重复执行该操作。"</string>
     <string name="ui_needs_verification" formatted="false">上次操作未确认</string>

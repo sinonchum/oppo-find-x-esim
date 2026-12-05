@@ -4,7 +4,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 /** Fixed argv native operation runner with bounded protocol and 60-second watchdog. */
 public final class PhoneProfileLifecycle {
- private static final String ROOT="/data/local/tmp/fiveber-lpac-lab";
+ private static final String ROOT="/data/local/tmp/oppo-find-x-esim-lpac";
  private PhoneProfileLifecycle(){}
  static final class Outcome {boolean submitted,refreshCleanupFailed;}
  private static String readBounded(BufferedReader in)throws IOException {

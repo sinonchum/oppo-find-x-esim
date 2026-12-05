@@ -50,7 +50,7 @@ final class ServiceCaller {
         String path=NativeLpacBundle.installedApk();
         String cp=System.getenv("CLASSPATH");
         if(cp!=null)for(String entry:cp.split(":"))
-            if(entry.contains("/dev.sid.fiveberinspector-")&&!entry.equals(path))
+            if(entry.contains("/com.sinonchum.oppofindxesim-")&&!entry.equals(path))
                 throw new SecurityException("Stale companion APK");
         String current=NativeLpacBundle.digest(new java.io.File(path));
         if(!current.matches("[a-f0-9]{64}"))throw new SecurityException("Missing installed artifact");
@@ -66,7 +66,7 @@ final class ServiceCaller {
         {
             java.lang.Process p = new ProcessBuilder("/system/bin/cmd", "package", "list", "packages", "-U",
                     "--user", Integer.toString(callerUid() / 100000),
-                    "dev.sid.fiveberinspector")
+                    "com.sinonchum.oppofindxesim")
                 .redirectError(ProcessBuilder.Redirect.to(new java.io.File("/dev/null"))).start();
             try {
                 if (!p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) || p.exitValue() != 0)
@@ -78,7 +78,7 @@ final class ServiceCaller {
                         if (++count>16 || line.length()>512)
                             throw new SecurityException("Package response rejected");
                         java.util.regex.Matcher match=java.util.regex.Pattern.compile(
-                            "package:dev\\.sid\\.fiveberinspector uid:([0-9]{5,9})").matcher(line.trim());
+                            "package:com\\.sinonchum\\.oppofindxesim uid:([0-9]{5,9})").matcher(line.trim());
                         if (match.matches()) {
                             if (appUid != -1)
                                 throw new SecurityException("Ambiguous caller package");

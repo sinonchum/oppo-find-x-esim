@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 /** Recover stopped-worker access without disposing of any card operation outcome. */
 final class ReadOnlyRecovery {
- private static final Path ROOT=Paths.get("/data/local/tmp/fiveber-lpac-lab");
+ private static final Path ROOT=Paths.get("/data/local/tmp/oppo-find-x-esim-lpac");
  private static final Path MARKER=ROOT.resolve("card-transaction.lock.quarantine");
  static final class Failure extends SecurityException {
   final String code;
@@ -95,7 +95,7 @@ final class ReadOnlyRecovery {
   if(!CardTransactionLock.ownedByCurrentThread()||card==null||fingerprint==null
       ||!card.matches("[a-f0-9]{64}")||!fingerprint.matches("[a-f0-9]{64}"))
    throw new Failure("RECOVERY_EVIDENCE_INVALID");
-  Properties journal=new OperationJournal(new File("/data/local/tmp/fiveber-rescue-state")).read();
+  Properties journal=new OperationJournal(new File("/data/local/tmp/oppo-find-x-esim-state")).read();
   if(!journal.getProperty("status","").matches("unknown|observed_unknown|running"))
    throw new Failure("RECOVERY_EVIDENCE_INVALID");
   String scope=scope(journal,card);
@@ -138,7 +138,7 @@ final class ReadOnlyRecovery {
  static void archiveAfterReview(String card,String journalDigest,String snapshot,String authorization)throws Exception{
   if(!CardTransactionLock.ownedByCurrentThread()||CardTransactionLock.isQuarantined())
    throw new Failure("RECOVERY_WORKER_ACTIVE");
-  OperationJournal journal=OperationJournal.forCard(new File("/data/local/tmp/fiveber-rescue-state"),card);
+  OperationJournal journal=OperationJournal.forCard(new File("/data/local/tmp/oppo-find-x-esim-state"),card);
   Properties operation=journal.read();
   if(!card.equals(operation.getProperty("card"))||!journalDigest.equals(OperationJournal.recordDigest(operation))
     ||!snapshot.equals(journal.reviewedLifecycleSnapshot()))

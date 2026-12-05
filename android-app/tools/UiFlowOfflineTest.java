@@ -3,9 +3,9 @@ public final class UiFlowOfflineTest {
  static int checks;
  static void check(boolean value,String message){checks++;if(!value)throw new AssertionError(message);}
  public static void main(String[] args)throws Exception{
-  String path="/data/app/~~Abc+=/dev.sid.fiveberinspector-X_y9==/base.apk";
+  String path="/data/app/~~Abc+=/com.sinonchum.oppofindxesim-X_y9==/base.apk";
   String command=ConnectionCommand.forApk(path);
-  check(command.startsWith("adb shell 'p=$(pm path dev.sid.fiveberinspector"),"Resolve installed APK on Android, not host");
+  check(command.startsWith("adb shell 'p=$(pm path com.sinonchum.oppofindxesim"),"Resolve installed APK on Android, not host");
   check(command.contains("CLASSPATH=${p#package:} app_process / dev.sid.fiveberinspector.Connect"),"Use the reporting foreground entrypoint");
   check(!command.contains("/dev/null")&&!command.endsWith("&'"),"Do not silently background the connection status client");
   check(!command.contains("python")&&!command.contains("curl")&&!command.contains("wget"),"No external download or interpreter");
@@ -57,7 +57,7 @@ public final class UiFlowOfflineTest {
   check(!selected.matches(inventory,backend,profile,1),"Index alone never identifies selected profile");
   selected.clear();check(!selected.matches(inventory,backend,profile,2),"Background/navigation clears permission to submit");
   for(String op:new String[]{"switch","disable","rename"})check(ProfileActionPolicy.executesDirectly(op),"Explicit reversible click authorizes single prepare/execute");
-  for(String op:new String[]{"delete","download","cleanup",null,"arbitrary"})check(!ProfileActionPolicy.executesDirectly(op),"Irreversible/unknown action never skips confirmation");
+  for(String op:new String[]{"delete","download","cleanup","reset",null,"arbitrary"})check(!ProfileActionPolicy.executesDirectly(op),"Irreversible/unknown action never skips confirmation");
   for(int unsafe:new int[]{1,3,4,-1,999})check(SettingsNavigation.restore(unsafe,true)==0,"Recreation cannot restore credentials, profile selection or an unknown destination");
   check(SettingsNavigation.restore(6,true)==SettingsNavigation.CONNECTION,"Recreation cannot resume a stale computer command window");
   check(SettingsNavigation.restore(SettingsNavigation.LAB,false)==SettingsNavigation.ADVANCED,"Release cannot restore a laboratory destination");

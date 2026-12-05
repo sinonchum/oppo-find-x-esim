@@ -28,6 +28,7 @@ support does not establish dual-profile support for its removable slot or card.
 
 | Phone / ROM | Card | App version | Verified scope | Outside that scope |
 | --- | --- | --- | --- | --- |
+| OPPO Find X9 Ultra (`PMA120`) / Android 17 (`PMA120_17.0.1.200(CN01)`) | Built-in eUICC (`HAL_AIDL` / `SIM2` via `qcrilNrd`) | `oppo-find-x-esim` (fork of 0.20.0-beta.7 / 55) | Locked bootloader, non-root, SELinux Enforcing; wireless ADB & side-by-side install (`com.sinonchum.oppofindxesim`); read-only `GetEID`/`GetProfilesInfo`; profile download (including confirmation code) & activation bypassing `com.oplus.euicc` | Dual-active eSIM (hardware/ROM disables MEP); future ColorOS OTA SELinux changes |
 | Pixel 10 Pro XL / Android 17 | Removable eUICC used in that acceptance | 0.20.0-beta.2 / 50 | Signed upgrade, on-device notification pairing, three app restart/reconnect/profile-read cycles, English/Chinese navigation | Writes and network service; this is a historical result, not an APK55 qualification |
 | Motorola edge 70 / Android 17 | Two Nekoko cards; product revision unknown | 0.20.0-beta.7 / 55 | Signed upgrade with data retained; saved-identity wireless reconnect; computer ADB command and normal Shizuku permission/connection; reads of both cards; automatic confirmation of an earlier uncertain enable; four verified disposable-profile enable/disable operations with automatic wireless/Shizuku reconnect; other card unchanged | Physical USB transport, fresh pairing, new downloads, rename/delete and mobile network service on APK55 |
 

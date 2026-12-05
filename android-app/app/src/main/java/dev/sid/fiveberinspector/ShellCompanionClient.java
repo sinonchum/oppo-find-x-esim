@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
  * SELinux policy may disallow app->Shell connectto. Pixel support is enrolled.
  */
 public final class ShellCompanionClient {
-    private static final String SOCKET = "fiveber_inspector_readonly_v1";
+    private static final String SOCKET = "oppo_find_x_esim_v1";
     private static final int MAX_REQUEST_BYTES = 8192;
     private ShellCompanionClient() {}
 

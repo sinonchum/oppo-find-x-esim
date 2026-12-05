@@ -28,7 +28,7 @@ public final class ProfileUserService extends IProfileService.Stub {
         boolean shell = Process.myUid() == Process.SHELL_UID;
         String classpath = System.getenv("CLASSPATH");
         boolean apkPath = classpath != null &&
-            classpath.contains("/dev.sid.fiveberinspector-") &&
+            classpath.contains("/com.sinonchum.oppofindxesim-") &&
             classpath.contains("/base.apk");
         return transport+" UserService / UID "+Process.myUid()+
             " / Android "+Build.VERSION.RELEASE+
@@ -218,7 +218,7 @@ public final class ProfileUserService extends IProfileService.Stub {
     private OperationJournal journal() throws Exception {
         ServiceCaller.requireApp();
         if (Process.myUid() != Process.SHELL_UID) throw new SecurityException("WrongUid");
-        java.io.File dir = new java.io.File("/data/local/tmp/fiveber-rescue-state");
+        java.io.File dir = new java.io.File("/data/local/tmp/oppo-find-x-esim-state");
         if (!dir.exists() && !dir.mkdir()) throw new java.io.IOException("Journal unavailable");
         android.system.Os.chmod(dir.getAbsolutePath(), 0700);
         return OperationJournal.forCard(dir,FiveberReaderSelector.discover().identityHash);

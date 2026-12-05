@@ -730,7 +730,7 @@ public final class MainActivity extends Activity {
       return;
     }
     final IProfileService s = backend;
-    String code = activation.getText().toString().trim(), cc = confirmation.getText().toString();
+    String code = activation.getText().toString().trim(), cc = confirmation.getText().toString().trim();
     if (code.isEmpty()) {
       activation.setError(s(R.string.ui_enter_an_lpa_activation_code_or_scan_a_qr_code));
       return;
@@ -1136,17 +1136,54 @@ public final class MainActivity extends Activity {
     }
     add(text(s(R.string.ui_activation_code), 16, TEXT, true), 24);
     activation = input("LPA:1$server$matching-id", true);activation.setText(draft.activation);add(activation, 10);
+    add(action(s(R.string.ui_paste_activation_code), false, this::pasteActivationCode), 10);
     boolean required = false;
     try { required = ActivationCode.parse(draft.activation).confirmationRequired; } catch (IllegalArgumentException ignored) {}
     confirmation = input(s(R.string.ui_operator_confirmation_code), true);confirmation.setText(draft.confirmation);
     if (showConfirmation || required || !draft.confirmation.isEmpty()) {
-      add(text(required ? s(R.string.ui_confirmation_code_required) : s(R.string.ui_confirmation_code), 14, TEXT, true), 18);add(confirmation, 8);
+      add(text(required ? s(R.string.ui_confirmation_code_required) : s(R.string.ui_confirmation_code), 14, TEXT, true), 18);
+      if (required) add(text(s(R.string.ui_confirmation_code_detected), 13, MUTED, false), 6);
+      add(confirmation, 8);
     } else add(action(s(R.string.ui_have_a_confirmation_code), false, () -> { showConfirmation = true;render(); }), 12);
-    watchInput(activation);watchInput(confirmation);
+    watchActivationInput(activation);watchInput(confirmation);
     confirmation.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
     confirmation.setOnEditorActionListener((v, action, event) -> { if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE && !OPERATIONS.running()) { reviewDownload();return true; }return false; });
     add(action(s(R.string.ui_review_installation), true, this::reviewDownload), 24);
     add(text(s(R.string.ui_codes_stay_in_memory_and_are_sent_only_to_your_operator_during_i), 13, MUTED, false), 18);
+  }
+  private void pasteActivationCode() {
+    ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+    ClipData clip = cm == null ? null : cm.getPrimaryClip();
+    CharSequence pasted = clip != null && clip.getItemCount() > 0 ? clip.getItemAt(0).coerceToText(this) : null;
+    String value = pasted == null ? "" : pasted.toString().trim();
+    if (value.isEmpty()) {
+      notice = s(R.string.ui_clipboard_empty);render();return;
+    }
+    draft.activation = value;
+    draft.changed();
+    try {
+      if (ActivationCode.parse(value).confirmationRequired) showConfirmation = true;
+    } catch (IllegalArgumentException ignored) {}
+    notice = "";
+    render();
+    if (showConfirmation && confirmation != null) confirmation.requestFocus();
+  }
+  private void watchActivationInput(EditText field) {
+    field.addTextChangedListener(new android.text.TextWatcher() {
+      public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+      public void onTextChanged(CharSequence s, int start, int before, int count) { draft.changed(); }
+      public void afterTextChanged(android.text.Editable value) {
+        if (showConfirmation || value == null) return;
+        try {
+          if (ActivationCode.parse(value.toString().trim()).confirmationRequired) {
+            draft.activation = value.toString();
+            showConfirmation = true;
+            render();
+            if (confirmation != null) confirmation.requestFocus();
+          }
+        } catch (IllegalArgumentException ignored) {}
+      }
+    });
   }
   private void watchInput(EditText field) {
     field.addTextChangedListener(new android.text.TextWatcher() {

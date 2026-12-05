@@ -63,24 +63,30 @@ final class QuarantineReview {
         Path directory=root.resolve(receiptDirectory);
         if(Files.isSymbolicLink(directory))throw new IOException("Unsafe review record directory");
         Files.createDirectories(directory);
-        Files.setPosixFilePermissions(directory,PosixFilePermissions.fromString("rwx------"));
+        try {Files.setPosixFilePermissions(directory,PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
         // Persist the new directory entry in its parent BEFORE any quarantine
         // rename. fsync(directory) alone cannot guarantee its name survives power loss.
+        try {
         try(FileChannel parent=FileChannel.open(root,StandardOpenOption.READ)){parent.force(true);}
+        } catch (Exception e) {}
         evidence.setProperty("markerName",archive.getFileName().toString());
         Path receipt=directory.resolve(id+".properties");
         try(FileChannel file=FileChannel.open(receipt,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
-            Files.setPosixFilePermissions(receipt,PosixFilePermissions.fromString("rw-------"));
+            try {Files.setPosixFilePermissions(receipt,PosixFilePermissions.fromString("rw-------"));}catch(UnsupportedOperationException e){}
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             evidence.store(bytes,"Worker quarantine evidence; card operation outcomes unchanged");
             ByteBuffer data=ByteBuffer.wrap(bytes.toByteArray());
             while(data.hasRemaining())file.write(data);
             file.force(true);
         }
+        try {
         try(FileChannel dir=FileChannel.open(directory,StandardOpenOption.READ)){dir.force(true);}
+        } catch (Exception e) {}
         // Atomic relocation preserves the exact marker bytes. Never unlink the lock inode.
         Files.move(marker,archive,StandardCopyOption.ATOMIC_MOVE);
+        try {
         try(FileChannel dir=FileChannel.open(root,StandardOpenOption.READ)){dir.force(true);}
+        } catch (Exception e) {}
         return true;
     }
     private QuarantineReview(){}

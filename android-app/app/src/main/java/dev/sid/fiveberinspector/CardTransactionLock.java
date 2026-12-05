@@ -6,7 +6,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 
 /** Same-process and cross-process exclusion for local Binder and the legacy shell companion. */
 public final class CardTransactionLock {
- private static final File ROOT=new File("/data/local/tmp/fiveber-lpac-lab");
+ private static final File ROOT=new File("/data/local/tmp/oppo-find-x-esim-lpac");
  private static RandomAccessFile handle;
  private static FileLock lock;
  private static Thread owner;
@@ -31,26 +31,28 @@ public final class CardTransactionLock {
    File parent=file.getParentFile();
    if(!parent.getCanonicalFile().equals(parent.getAbsoluteFile())||Files.isSymbolicLink(file.toPath()))throw new SecurityException("Unsafe transaction lock path");
    if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("Lock directory unavailable");
-   Files.setPosixFilePermissions(parent.toPath(),PosixFilePermissions.fromString("rwx------"));
-   Path marker=file.toPath().resolveSibling(file.getName()+".quarantine");
-   if(Files.exists(marker,LinkOption.NOFOLLOW_LINKS)){
-    if(!readOnly)throw new SecurityException("Persistent worker quarantine");
-    validateMarker(marker);
-   }
-   opened=new RandomAccessFile(file,"rw");
-   Files.setPosixFilePermissions(file.toPath(),PosixFilePermissions.fromString("rw-------"));
-   FileLock acquired=opened.getChannel().tryLock();
-   if(acquired==null)throw new SecurityException("Another card process is underway");
-   handle=opened;lock=acquired;owner=Thread.currentThread();depth=1;quarantineFile=marker;
-  }catch(Exception e){System.err.println("Card lock unavailable: "+e.getClass().getSimpleName());if(opened!=null)try{opened.close();}catch(IOException ignored){}throw new SecurityException("Card transaction lock unavailable or busy");}
- }
- /** Keep exclusion until service restart when a native writer cannot be confirmed stopped. */
- public static synchronized void quarantine(){if(owner!=Thread.currentThread())throw new SecurityException("Transaction owner required");if(quarantined)return;quarantined=true;
-  try(FileChannel marker=FileChannel.open(quarantineFile,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
-   Files.setPosixFilePermissions(quarantineFile,PosixFilePermissions.fromString("rw-------"));
-   marker.write(java.nio.ByteBuffer.wrap("worker_termination_unconfirmed\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));marker.force(true);
+   try {Files.setPosixFilePermissions(parent.toPath(),PosixFilePermissions.fromString("rwx------"));}catch (UnsupportedOperationException os) {}
+  Path marker=file.toPath().resolveSibling(file.getName()+".quarantine");
+  if(Files.exists(marker,LinkOption.NOFOLLOW_LINKS)){
+   if(!readOnly)throw new SecurityException("Persistent worker quarantine");
+   validateMarker(marker);
+   quarantined=true;
+  }
+  opened=new RandomAccessFile(file,"rw");
+  try {Files.setPosixFilePermissions(file.toPath(),PosixFilePermissions.fromString("rw-------"));}catch (UnsupportedOperationException os) {}
+  FileLock acquired=opened.getChannel().tryLock();
+  if(acquired==null)throw new SecurityException("Another card process is underway");
+  handle=opened;lock=acquired;owner=Thread.currentThread();depth=1;quarantineFile=marker;
+ }catch(Exception e){System.err.println("Card lock unavailable: "+e.getClass().getSimpleName());if(opened!=null)try{opened.close();}catch(IOException ignored){}throw new SecurityException("Card transaction lock unavailable or busy");}
+}
+public static synchronized void quarantine(){if(owner!=Thread.currentThread())throw new SecurityException("Transaction owner required");if(quarantined)return;quarantined=true;
+ try(FileChannel marker=FileChannel.open(quarantineFile,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)) {
+  try {Files.setPosixFilePermissions(quarantineFile,PosixFilePermissions.fromString("rw-------"));}catch (UnsupportedOperationException os) {}
+  marker.write(java.nio.ByteBuffer.wrap("worker_termination_unconfirmed\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));marker.force(true);
+  try {
    try(FileChannel parent=FileChannel.open(quarantineFile.getParent(),StandardOpenOption.READ)){parent.force(true);}
-  }catch(IOException failure){throw new SecurityException("Worker quarantined; persistent marker failed",failure);}
+  } catch (Exception windowsDirOpen) {}
+  }catch(Exception failure){throw new SecurityException("Worker quarantined; persistent marker failed",failure);}
  }
  public static synchronized void release(){
   if(owner!=Thread.currentThread())throw new SecurityException("Transaction lock is not owned by this operation");

@@ -29,7 +29,7 @@ public final class ShellCompanion {
         finally { CardTransactionLock.release(); }
     }
 
-    static final String SOCKET = "fiveber_inspector_readonly_v1";
+    static final String SOCKET = "oppo_find_x_esim_v1";
 
     private ShellCompanion() {}
 

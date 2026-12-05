@@ -8,7 +8,7 @@ public final class ReadOnlyRecoveryOfflineTest {
  interface Task{void run()throws Exception;}
  static void denied(Task t,String s)throws Exception{boolean refused=false;try{t.run();}catch(SecurityException|IOException expected){refused=true;}check(refused,s);}
  static RecoveryProcessGuard.Worker worker(int pid,int uid,int parent,String name,String exe,String cp,String start){return new RecoveryProcessGuard.Worker(pid,uid,parent,name,exe,cp,start);}
- static final String APK="/data/app/~~test==/dev.sid.fiveberinspector-example==/base.apk";
+ static final String APK="/data/app/~~test==/com.sinonchum.oppofindxesim-example==/base.apk";
  static RecoveryProcessGuard.Worker peer(int pid){return worker(pid,2000,1,RecoveryProcessGuard.NAME,"/system/bin/app_process64",APK,"12345");}
  static class Host implements RecoveryProcessGuard.Host{
   List<RecoveryProcessGuard.Worker> rows=new ArrayList<>();List<Integer> signals=new ArrayList<>();boolean change,stuck;int scans;
@@ -23,10 +23,10 @@ public final class ReadOnlyRecoveryOfflineTest {
   Host h=new Host();h.rows.add(peer(20));check(RecoveryProcessGuard.retire(h,99)==1&&h.signals.equals(Arrays.asList(20)),"only exact old backend retired");
   check(RecoveryProcessGuard.processRow("    0   824     2 [irq/234-q6v5 wdog]")[3].equals("[irq/234-q6v5 wdog]"),"Moto kernel names may contain spaces");
   check(RecoveryProcessGuard.processRow("  UID   PID  PPID NAME  ")[0].equals("UID"),"ps header accepted");
-  denied(()->RecoveryProcessGuard.processRow("2000 broken 1 8bercue-management-v1"),"invalid pid refused");
+  denied(()->RecoveryProcessGuard.processRow("2000 broken 1 oppo-esim-management-v1"),"invalid pid refused");
   denied(()->RecoveryProcessGuard.processRow("2000 1"),"incomplete process row refused");
   h=new Host();h.rows.add(peer(99));check(RecoveryProcessGuard.retire(h,99)==0&&h.signals.isEmpty(),"own backend excluded");
-  h=new Host();h.rows.add(peer(20));h.rows.add(worker(21,2000,20,"lpac","/data/local/tmp/fiveber-lpac-lab/lpac","",""));Host nativeBusy=h;
+  h=new Host();h.rows.add(peer(20));h.rows.add(worker(21,2000,20,"lpac","/data/local/tmp/oppo-find-x-esim-lpac/lpac","",""));Host nativeBusy=h;
   denied(()->RecoveryProcessGuard.retire(nativeBusy,99),"native worker blocks retirement");check(h.signals.isEmpty(),"no native signal");
   h=new Host();h.rows.add(peer(20));h.rows.add(worker(21,2000,20,"other","","",""));Host child=h;
   denied(()->RecoveryProcessGuard.retire(child,99),"any child blocks retirement");check(h.signals.isEmpty(),"no partial retirement");
@@ -109,7 +109,7 @@ public final class ReadOnlyRecoveryOfflineTest {
       "issue 14 still requires same card and cannot use another identity");
   // RecoveryProcessGuard rejects a stray native card worker in this marker-free case.
   denied(()->RecoveryProcessGuard.quiescent(Arrays.asList(worker(44,2000,1,"lpac",
-      "/data/local/tmp/fiveber-lpac-lab/lpac","","")) ,99),
+      "/data/local/tmp/oppo-find-x-esim-lpac/lpac","","")) ,99),
       "no marker does not excuse a running native worker");
   RecoveryProcessGuard.quiescent(Collections.emptyList(),99);
   CardTransactionLock.acquire(cleanLock,true);

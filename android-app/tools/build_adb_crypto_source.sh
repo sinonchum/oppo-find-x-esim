@@ -8,16 +8,29 @@ rm -rf -- app/build/releaseJniLibs app/build/releaseAdbAssets
 revision=571a7432a19592c620fa316abde47770dad4f82b
 digest=d44a73d4927b66f0d43b51f171a044a900b91eeb431763083915f33e64713a0e
 ndk="${ANDROID_NDK_HOME:-${ANDROID_HOME:?}/ndk/27.3.13750724}"
-python3 - "$ndk/source.properties" <<'PYNDK'
+PY="python3"
+if ! "$PY" --version >/dev/null 2>&1; then PY="python"; fi
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) HOST_TAG="windows-x86_64" ;;
+  Darwin*) HOST_TAG="darwin-x86_64" ;;
+  *) HOST_TAG="linux-x86_64" ;;
+esac
+"$PY" - "$ndk/source.properties" <<'PYNDK'
 from pathlib import Path
 import re,sys
 if not re.search(r'^Pkg.Revision\s*=\s*27\.3\.13750724\s*$',Path(sys.argv[1]).read_text(),re.M):
     raise SystemExit('Pinned Android NDK 27.3.13750724 required')
 PYNDK
-work="$(mktemp -d)"
+if [[ "$HOST_TAG" == "windows-x86_64" ]]; then
+  work_base="${LOCALAPPDATA:-$TEMP}/Temp"
+  work="$work_base/bssl-build-$$"
+  mkdir -p "$work"
+else
+  work="$(mktemp -d)"
+fi
 trap 'rm -rf "$work"' EXIT
 cp "../native/sources/boringssl-$revision.tar.gz" "$work/source.tar.gz"
-python3 - "$work" "$digest" <<'PYVERIFY'
+"$PY" - "$work" "$digest" <<'PYVERIFY'
 import hashlib,pathlib,sys,tarfile
 root=pathlib.Path(sys.argv[1]); archive=root/'source.tar.gz'
 if hashlib.sha256(archive.read_bytes()).hexdigest()!=sys.argv[2]:
@@ -36,7 +49,7 @@ cmake -S tools/native_adb_pairing -B "$work/build" -G Ninja \
   -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 \
   -DBSSL_SOURCE_ROOT="$source" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$work/build" --target 8bercue_adb_pairing adb_pairing_crypto_contract --parallel 4
-python3 - "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" "$work/build" <<'PYELF'
+"$PY" - "$ndk/toolchains/llvm/prebuilt/$HOST_TAG/bin/llvm-readelf" "$work/build" <<'PYELF'
 import subprocess, sys, pathlib, hashlib, json
 root = pathlib.Path(sys.argv[2])
 inventory = []
@@ -67,10 +80,10 @@ fi
 # Only an explicit production staging request admits the fixed JNI library.
 if [[ "${STAGE_ADB_PAIRING_RELEASE:-0}" == 1 ]]; then
   mkdir -p app/build/releaseJniLibs/arm64-v8a app/build/releaseAdbAssets/adb-pairing
-  "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-unneeded \
+  "$ndk/toolchains/llvm/prebuilt/$HOST_TAG/bin/llvm-strip" --strip-unneeded \
     -o app/build/releaseJniLibs/arm64-v8a/lib8bercue_adb_pairing.so \
     "$work/build/lib8bercue_adb_pairing.so"
-  python3 - <<'PYRECEIPT'
+  "$PY" - <<'PYRECEIPT'
 import hashlib,json,pathlib
 root=pathlib.Path('.')
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()

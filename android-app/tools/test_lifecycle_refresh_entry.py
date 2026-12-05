@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
     dest=Path(tmp)
     for name in ['ProfileLifecycleGuard','IntentDigests','OperationJournal','SecureElementTransport','ReaderDescriptor','SecureElementFailure','ScopedLifecycleHalBridge','PortableProfileLifecycle','LifecyclePostflight','DownloadWorkerSupervisor','LifecycleObservedOutcome','CardTransactionLock']:
         s=(src/(name+'.java')).read_text()
-        if name=='CardTransactionLock':s=s.replace('new File("/data/local/tmp/fiveber-lpac-lab")','new File(System.getProperty("fixture.root"))')
+        if name=='CardTransactionLock':s=s.replace('new File("/data/local/tmp/oppo-find-x-esim-lpac")','new File(System.getProperty("fixture.root"))')
         if name=='PortableProfileLifecycle':s=s.replace('Thread::sleep','millis->{}').replace('25_000L,3_000L','LifecycleRefreshEntryTest.mode.equals("postflight-worker")?20L:1000L,20L')
         (dest/(name+'.java')).write_text(s)
     (dest/'LifecycleRefreshEntryTest.java').write_text(fixture)

@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * Sensitive identifiers stay inside this Shell process.
  */
 public final class PhoneNativeLpac {
-  private static final String ROOT="/data/local/tmp/fiveber-lpac-lab";
+  private static final String ROOT="/data/local/tmp/oppo-find-x-esim-lpac";
   private PhoneNativeLpac(){}
 
   private static JSONObject req(String fn,String p)throws Exception{
@@ -148,6 +148,7 @@ public final class PhoneNativeLpac {
       System.out.println("Only --read-only-profile-list is supported");return;
     }
     try{
+      NativeLpacBundle.ensureInstalled();
       JSONObject safe=listProfiles();
       System.out.println("NATIVE_LPAC_PROFILE_LIST_SUCCESS");
       System.out.println(safe.toString());

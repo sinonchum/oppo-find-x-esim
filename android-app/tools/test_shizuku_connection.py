@@ -53,7 +53,7 @@ import java.util.*;import java.io.*;import java.util.concurrent.*;
 class TestEnv {static int exits;static void exit(int code){exits++;}}
 class BuildConfig {static final int VERSION_CODE=54;}
 class CompanionBinderProvider {static Object management;static int windows;static Object management(){return management;}static void beginManagementBootstrap(){if(management!=null)throw new SecurityException();windows++;}}
-class NativeLpacBundle {static String path="/data/app/~~fixture/dev.sid.fiveberinspector-fixture/base.apk";static String installedApk(){return path;}}
+class NativeLpacBundle {static String path="/data/app/~~fixture/com.sinonchum.oppofindxesim-fixture/base.apk";static String installedApk(){return path;}}
 class ServiceCaller {
  static boolean allowed=true;static int calls,pins;
  static void pinInstallation(){pins++;if(android.os.Process.myUid()!=2000)throw new SecurityException();}
@@ -66,7 +66,7 @@ class ProcessBuilder {
  ProcessBuilder(String...args){calls.add(List.of(args));envs.add(env);}
  Map<String,String> environment(){return env;}
  ProcessBuilder redirectInput(File f){checkSink(f);return this;}ProcessBuilder redirectOutput(File f){checkSink(f);return this;}ProcessBuilder redirectError(File f){checkSink(f);return this;}
- static void checkSink(File f){if(!f.getPath().equals("/dev/null"))throw new AssertionError("No raw output permitted");}
+ static void checkSink(File f){if(!f.getPath().replace('\\','/').equals("/dev/null"))throw new AssertionError("No raw output permitted");}
  java.lang.Process start(){return next;}
 }
 class FakeProcess extends java.lang.Process {

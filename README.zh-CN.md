@@ -8,17 +8,18 @@
   <a href="README.ja.md" lang="ja">日本語</a>
 </p>
 
-<h1 align="center">8bercue</h1>
+<h1 align="center">OPPO Find X eSIM</h1>
 
-<p align="center">用于 Android 的开源可插拔 eUICC 卡片管理工具。</p>
+<p align="center">面向 OPPO Find X 系列内置与可插拔 eUICC 的开源 eSIM 管理工具（基于 <a href="https://github.com/sidnvy/8bercue">sidnvy/8bercue</a>，AGPL-3.0-only）。</p>
 
 <p align="center">
-  <a href="https://github.com/sidnvy/8bercue/releases/tag/v0.20.0-beta.7">下载 Beta</a> ·
+  <a href="docs/OPPO_FIND_X_ESIM.md">OPPO Find X 架构实测</a> ·
   <a href="docs/ADB_CONNECTION.md">连接指南</a> ·
   <a href="docs/COMPATIBILITY.md">兼容性</a> ·
-  <a href="CONTRIBUTING.md">参与贡献</a> ·
-  <a href="https://github.com/sidnvy/8bercue/issues">反馈问题</a>
+  <a href="CONTRIBUTING.md">参与贡献</a>
 </p>
+
+> **OPPO Find X 系列定制分支（`sinonchum/oppo-find-x-esim`）**：已在 **国行 OPPO Find X9 Ultra（`PMA120`，ColorOS 17 CN01，锁 BL 无 Root，SELinux Enforcing）** 实测通过 `HAL_AIDL`（`qcrilNrd` 的 `ISecureElement/SIM2`）读写内置 eUICC，绕过 `com.oplus.euicc` 缺少确认码输入与软件限制；采用独立包名 `com.sinonchum.oppofindxesim`，可与原版 8bercue 共存。详见 [OPPO Find X eSIM 架构与实测文档](docs/OPPO_FIND_X_ESIM.md)。
 
 用你自己的 Android 手机管理兼容的可插拔 eUICC 卡中的 eSIM 配置。
 读取卡片，通过激活码或二维码添加配置，以及切换配置，无需经过卡片厂商的应用或账号。

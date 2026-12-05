@@ -8,17 +8,18 @@
   <a href="README.ja.md" lang="ja">日本語</a>
 </p>
 
-<h1 align="center">8bercue</h1>
+<h1 align="center">OPPO Find X eSIM</h1>
 
-<p align="center">An open-source eSIM manager for removable eUICC cards on Android.</p>
+<p align="center">An open-source eSIM manager for OPPO Find X built-in &amp; removable eUICCs (forked from <a href="https://github.com/sidnvy/8bercue">sidnvy/8bercue</a>, AGPL-3.0-only).</p>
 
 <p align="center">
-  <a href="https://github.com/sidnvy/8bercue/releases/tag/v0.20.0-beta.7">Download Beta</a> ·
+  <a href="docs/OPPO_FIND_X_ESIM.md">OPPO Find X Architecture</a> ·
   <a href="docs/ADB_CONNECTION.md">Set up</a> ·
   <a href="docs/COMPATIBILITY.md">Compatibility</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a> ·
-  <a href="https://github.com/sidnvy/8bercue/issues">Feedback</a>
+  <a href="CONTRIBUTING.md">Contribute</a>
 </p>
+
+> **OPPO Find X Series Fork (`sinonchum/oppo-find-x-esim`)**: Verified on **OPPO Find X9 Ultra (`PMA120`, ColorOS 17 CN01, locked bootloader, non-root)** via `HAL_AIDL` (`ISecureElement/SIM2` through `qcrilNrd`). Installs side-by-side (`com.sinonchum.oppofindxesim`) with upstream 8bercue, adds live confirmation-code auto-reveal + clipboard paste for operators like Free Mobile, and bypasses `com.oplus.euicc` software limits. See [OPPO Find X eSIM Architecture &amp; Field Notes](docs/OPPO_FIND_X_ESIM.md).
 
 Manage the eSIM profiles on a compatible removable eUICC using your own phone.
 Read the card, add profiles from an activation code or QR code, and switch

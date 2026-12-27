@@ -13,9 +13,9 @@ with tempfile.TemporaryDirectory() as tmp:
  for name in ['ReadOnlyRecovery','CardTransactionLock','OperationJournal','QuarantineReview','RecoveryProcessGuard','ConnectionCommand','ProfileLifecycleGuard','IntentDigests','LifecycleObservedOutcome']:
   s=(src/(name+'.java')).read_text()
   if name=='ReadOnlyRecovery':
-   s=s.replace('Paths.get("/data/local/tmp/fiveber-lpac-lab")','Paths.get(System.getProperty("fixture.root"))')
-   s=s.replace('new File("/data/local/tmp/fiveber-rescue-state")','new File(System.getProperty("fixture.journal"))')
-  if name=='CardTransactionLock':s=s.replace('new File("/data/local/tmp/fiveber-lpac-lab")','new File(System.getProperty("fixture.root"))')
+   s=s.replace('Paths.get("/data/local/tmp/oppo-find-x-esim-lpac")','Paths.get(System.getProperty("fixture.root"))')
+   s=s.replace('new File("/data/local/tmp/oppo-find-x-esim-state")','new File(System.getProperty("fixture.journal"))')
+  if name=='CardTransactionLock':s=s.replace('new File("/data/local/tmp/oppo-find-x-esim-lpac")','new File(System.getProperty("fixture.root"))')
   if name=='ReadOnlyRecovery':
    begin=s.index(' private static final RecoveryProcessGuard.Host HOST=')
    end=s.index(' static void beforeConnect()',begin)
@@ -90,7 +90,7 @@ public class ObservationTest {
   check(phases(root).contains("unbound_inventory_read_only"),"Missing historical binding permits observation without inventing same-card evidence");
   check(before.equals(snapshot(j)),"Legacy records preserved exactly");check(journal.requiresReconciliation(),"Legacy uncertainty remains blocked");denyWrite(lock);
   check(Arrays.equals(markerBytes,Files.readAllBytes(marker)),"Reads never archive quarantine");
-  workers.add(new RecoveryProcessGuard.Worker(44,2000,1,"lpac","/data/local/tmp/fiveber-lpac-lab/lpac","","123"));
+  workers.add(new RecoveryProcessGuard.Worker(44,2000,1,"lpac","/data/local/tmp/oppo-find-x-esim-lpac/lpac","","123"));
   denied=false;try{ReadOnlyRecovery.beforeConnect();}catch(SecurityException expected){denied=true;}
   check(denied&&Arrays.equals(markerBytes,Files.readAllBytes(marker)),"Live worker keeps the global quarantine and lock protection");
   workers.clear();before=snapshot(j);ReadOnlyRecovery.beforeConnect();

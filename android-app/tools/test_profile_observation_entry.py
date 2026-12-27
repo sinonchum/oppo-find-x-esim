@@ -16,7 +16,7 @@ import java.util.*;
 public class ProfileObservationTest {
  static dev.sid.fiveberinspector.OperationJournal realJournal;
  static int checks,reads,discoveries,observations,uid=2000;static boolean authorized=true,enrolled=true,isolated=true,worker=false,unstable=false,changed=false,reconciliation=true;
- static boolean exactCandidate;static int quiescence;
+ static boolean exactCandidate,unchangedCandidate;static int quiescence;
  static String scope="other_card",operation="enable",outcome="unknown";static String CARD="b".repeat(64);
  String displayedFingerprint,displayedCard,displayedLifecycleFingerprint;String uiSession="session",transport="test";
  static class RemoteException extends Exception{}
@@ -59,7 +59,7 @@ public class ProfileObservationTest {
   static JSONObject listProfiles(){return new JSONObject().put("ok",true);}
  }
  static class CardProfileInventory{
-  static class Entry{String iccid=exactCandidate?"1234567890123456789":"1234567890",provider="Test",name="Test",nickname="";boolean enabled=true;}
+  static class Entry{String iccid=exactCandidate||unchangedCandidate?"1234567890123456789":"1234567890",provider="Test",name="Test",nickname="";boolean enabled=!unchangedCandidate;}
   static List<Entry> list(){reads++;Entry row=new Entry();if(unstable&&reads>1)row.nickname="changed";return List.of(row);}
  }
  static class EnrolledWritePolicy{static boolean isAllowed(String card){return enrolled;}}
@@ -67,6 +67,7 @@ public class ProfileObservationTest {
   String statusAfterReadOnlyReconciliation()throws Exception{return realJournal==null?outcome:realJournal.statusAfterReadOnlyReconciliation();}
   boolean requiresReconciliation()throws Exception{return realJournal==null?reconciliation:realJournal.requiresReconciliation();}
   boolean verifyObservedLifecycle(String card,List<ProfileLifecycleGuard.Row> after)throws Exception{return realJournal!=null&&realJournal.verifyObservedLifecycle(card,realRows());}
+  boolean verifyObservedUnchangedLifecycle(String card,List<ProfileLifecycleGuard.Row> after)throws Exception{return realJournal!=null&&realJournal.verifyObservedUnchangedLifecycle(card,realRows());}
   Properties read()throws Exception{if(realJournal!=null)return realJournal.read();Properties p=new Properties();p.setProperty("operation",operation);p.setProperty("status",outcome);return p;}
   boolean canReviewObservedLifecycle(String card)throws Exception{return realJournal==null
    ?operation.matches("enable|disable|rename|switch")&&outcome.matches("running|unknown|observed_unknown")
@@ -78,8 +79,11 @@ public class ProfileObservationTest {
  OperationJournal journal(){return new OperationJournal();}
  String safeOperationError(String stage,Throwable e){return new JSONObject().put("ok",false).toString();}
  static class PhoneNotificationDelivery{static JSONObject statusUnderLock(String card){check(CardTransactionLock.held,"Status must use the already-owned lock, not acquire a nested lock");return new JSONObject().put("notificationStatus","none");}}
- static List<dev.sid.fiveberinspector.ProfileLifecycleGuard.Row> realRows(){return List.of(new dev.sid.fiveberinspector.ProfileLifecycleGuard.Row("1234567890123456789",true,unstable&&reads>1?"changed":"","Test","Test"));}
- static class LifecycleObservedOutcome{static boolean proves(Properties p,List<ProfileLifecycleGuard.Row> rows)throws Exception{return exactCandidate&&dev.sid.fiveberinspector.LifecycleObservedOutcome.proves(p,realRows());}}
+ static List<dev.sid.fiveberinspector.ProfileLifecycleGuard.Row> realRows(){return List.of(new dev.sid.fiveberinspector.ProfileLifecycleGuard.Row("1234567890123456789",!unchangedCandidate,unstable&&reads>1?"changed":"","Test","Test"));}
+ static class LifecycleObservedOutcome{
+  static boolean proves(Properties p,List<ProfileLifecycleGuard.Row> rows)throws Exception{return exactCandidate&&dev.sid.fiveberinspector.LifecycleObservedOutcome.proves(p,realRows());}
+  static boolean unchanged(Properties p,List<ProfileLifecycleGuard.Row> rows)throws Exception{return unchangedCandidate&&dev.sid.fiveberinspector.LifecycleObservedOutcome.unchanged(p,realRows());}
+ }
  static class ProfileLifecycleGuard{
   enum Operation{RENAME,ENABLE,DISABLE,DELETE}static class Row{}
   static String selectionFingerprint(List<Row> rows){return "test";}
@@ -100,7 +104,7 @@ public class ProfileObservationTest {
  public synchronized String listProfiles()throws RemoteException{METHOD
  public synchronized String getOperationStatus(){STATUS_METHOD
  static void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
- static void reset(){exactCandidate=false;quiescence=0;CARD="b".repeat(64);realJournal=null;reads=discoveries=observations=0;uid=2000;authorized=true;enrolled=true;isolated=true;worker=unstable=changed=false;reconciliation=true;scope="other_card";operation="enable";outcome="unknown";CardTransactionLock.held=false;}
+ static void reset(){exactCandidate=false;unchangedCandidate=false;quiescence=0;CARD="b".repeat(64);realJournal=null;reads=discoveries=observations=0;uid=2000;authorized=true;enrolled=true;isolated=true;worker=unstable=changed=false;reconciliation=true;scope="other_card";operation="enable";outcome="unknown";CardTransactionLock.held=false;}
  static JSONObject read()throws Exception{return new JSONObject(new ProfileObservationTest().listProfiles());}
  public static void main(String[] args)throws Exception{
   for(String relation:List.of("same_card","other_card","unbound")){
@@ -191,6 +195,29 @@ public class ProfileObservationTest {
    check(Arrays.equals(original,java.nio.file.Files.readAllBytes(dir.resolve("operation.properties"))),"Automatic observation preserves the original unknown result");
    if(proven)check(reads==2&&quiescence==1&&discoveries>=2,"Automatic receipt follows two stable reads, final identity and quiescence");
    if(scenario.equals("quarantined"))check(quiescence==0,"Active quarantine is never disposed by inventory reads");
+  }
+  for(String scenario:List.of("unchanged","wrong-intent","changed-card","unstable","active-worker","quarantined","other-unknown","success-not-unchanged")){
+   reset();isolated=false;scope="same_card";unchangedCandidate=true;
+   java.nio.file.Path dir=java.nio.file.Files.createTempDirectory(java.nio.file.Path.of(System.getProperty("fixture.root")),"unchanged-entry-");
+   realJournal=new dev.sid.fiveberinspector.OperationJournal(dir.toFile());
+   var before=List.of(new dev.sid.fiveberinspector.ProfileLifecycleGuard.Row("1234567890123456789",false,"","Test","Test"));
+   String id=dev.sid.fiveberinspector.IntentDigests.of(scenario.equals("wrong-intent")?"different":"1234567890123456789");
+   realJournal.begin(new dev.sid.fiveberinspector.OperationJournal.Binding("enable",CARD,id,
+    dev.sid.fiveberinspector.ProfileLifecycleGuard.fingerprint(before),dev.sid.fiveberinspector.IntentDigests.of("")));realJournal.finish("unknown");
+   byte[] original=java.nio.file.Files.readAllBytes(dir.resolve("operation.properties"));
+   changed=scenario.equals("changed-card");unstable=scenario.equals("unstable");worker=scenario.equals("active-worker");isolated=scenario.equals("quarantined");
+   if(scenario.equals("success-not-unchanged"))unchangedCandidate=false;
+   if(scenario.equals("other-unknown")){
+    Properties other=realJournal.read();String tx=UUID.randomUUID().toString();other.setProperty("txId",tx);
+    try(var out=java.nio.file.Files.newOutputStream(dir.resolve("history/"+tx+".properties"))){other.store(out,"Synthetic fixture");}
+   }
+   JSONObject result=read();boolean proven=scenario.equals("unchanged");
+   check(result.optBoolean("writeQualified",false)==proven,"Only stable unchanged same-card observation restores actions: "+scenario);
+   check(realJournal.requiresReconciliation()!=proven,"Real durable journal follows unchanged observation proof");
+   check(Arrays.equals(original,java.nio.file.Files.readAllBytes(dir.resolve("operation.properties"))),"Automatic unchanged observation preserves the original unknown result");
+   if(proven)check(reads==2&&quiescence==1&&discoveries>=2,"Unchanged receipt follows two stable reads, final identity and quiescence");
+   if(scenario.equals("quarantined"))check(quiescence==0,"Active quarantine is never disposed by unchanged inventory reads");
+   if(proven)check("verified_unchanged".equals(realJournal.statusAfterReadOnlyReconciliation()),"Unchanged recovery is not reported as a verified enable");
   }
   System.out.println("PASS "+checks+" actual listProfiles observation-envelope checks (controlled Binder/card I/O)");
  }

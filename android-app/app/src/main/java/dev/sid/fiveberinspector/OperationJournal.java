@@ -157,6 +157,7 @@ public final class OperationJournal {
         Properties resolution=validatedResolution(current);
         return resolution==null ? current.getProperty("status", "unknown")
             : "3".equals(resolution.getProperty("schema")) ? "verified_observed"
+            : "4".equals(resolution.getProperty("schema")) ? "verified_unchanged"
             : "download".equals(current.getProperty("operation")) ? "reviewed_abandoned" : "reviewed_observed";
     }
     public synchronized String observe(String card,String snapshot) throws IOException {
@@ -256,23 +257,26 @@ public final class OperationJournal {
         java.util.Set<String> keys=new java.util.HashSet<>(java.util.Arrays.asList("schema","txId","recordDigest","card","observedSnapshot","disposition","remoteOutcome","authorization","reviewedAt"));
         String operation=original.getProperty("operation","");
         boolean exact=operation.matches("enable|disable|switch")&&"3".equals(resolution.getProperty("schema"));
-        if(exact){keys.remove("authorization");keys.add("verification");}
+        boolean unchanged=operation.matches("enable|disable|switch")&&"4".equals(resolution.getProperty("schema"));
+        if(exact||unchanged){keys.remove("authorization");keys.add("verification");}
         boolean download="download".equals(operation)&&"1".equals(resolution.getProperty("schema"));
         boolean lifecycle=operation.matches("enable|disable|rename|switch")
             &&"2".equals(resolution.getProperty("schema"));
-        if(!resolution.stringPropertyNames().equals(keys)||!(download||lifecycle||exact)
+        if(!resolution.stringPropertyNames().equals(keys)||!(download||lifecycle||exact||unchanged)
             ||!"2".equals(original.getProperty("schema"))
             ||!(download ? original.getProperty("status","").matches("unknown|observed_unknown")
                 : original.getProperty("status","").matches("running|unknown|observed_unknown"))
             ||!tx.equals(resolution.getProperty("txId"))||!recordDigest(original).equals(resolution.getProperty("recordDigest"))
             ||!original.getProperty("card","").equals(resolution.getProperty("card"))
-            ||!(download ? original.getProperty("before","").equals(resolution.getProperty("observedSnapshot"))
+            ||!(download||unchanged ? original.getProperty("before","").equals(resolution.getProperty("observedSnapshot"))
                 : resolution.getProperty("observedSnapshot","").matches("[a-f0-9]{64}"))
             ||!(download ? "abandoned_unknown_no_profile_delta".equals(resolution.getProperty("disposition"))
-                : (exact?"verified_observed_transition":"accepted_observed_lifecycle_unknown").equals(resolution.getProperty("disposition")))
+                : (exact?"verified_observed_transition":unchanged?"verified_observed_unchanged":"accepted_observed_lifecycle_unknown").equals(resolution.getProperty("disposition")))
             ||!(download ? "unknown_do_not_reuse_code".equals(resolution.getProperty("remoteOutcome"))
-                : (exact?"original_response_unknown":"unknown_operation_not_replayed").equals(resolution.getProperty("remoteOutcome")))
-            ||!(exact?"exact_intent_and_inventory".equals(resolution.getProperty("verification")):resolution.getProperty("authorization","").matches("[a-f0-9]{64}"))
+                : (exact||unchanged?"original_response_unknown":"unknown_operation_not_replayed").equals(resolution.getProperty("remoteOutcome")))
+            ||!(exact?"exact_intent_and_inventory".equals(resolution.getProperty("verification"))
+                : unchanged?"exact_before_inventory".equals(resolution.getProperty("verification"))
+                : resolution.getProperty("authorization","").matches("[a-f0-9]{64}"))
             ||!resolution.getProperty("reviewedAt","").matches("[0-9]{1,20}"))
             throw new IOException("Recovery evidence does not match original transaction");
         return resolution;
@@ -414,6 +418,24 @@ public final class OperationJournal {
         proof.setProperty("card",card);proof.setProperty("observedSnapshot",ProfileLifecycleGuard.fingerprint(after));
         proof.setProperty("disposition","verified_observed_transition");proof.setProperty("remoteOutcome","original_response_unknown");
         proof.setProperty("verification","exact_intent_and_inventory");proof.setProperty("reviewedAt",Long.toString(System.currentTimeMillis()));
+        persist(resolutions().resolve(current.getProperty("txId")+".properties").toFile(),proof);
+        return true;
+    }
+
+    /** Same caller contract as {@link #verifyObservedLifecycle}: exclusive lock, stopped
+     * workers, two stable same-card reads. Records that the card never left the committed
+     * before-inventory. Does not declare success and never retries the original command. */
+    public synchronized boolean verifyObservedUnchangedLifecycle(String card,java.util.List<ProfileLifecycleGuard.Row> after) throws Exception {
+        checkRecoveryFiles();Properties current=read();
+        if(card==null||!card.equals(current.getProperty("card"))||reviewed(current)
+                ||!LifecycleObservedOutcome.unchanged(current,after))return false;
+        try {requireReviewableHistory(current);}catch(IOException incomplete){return false;}
+        try {Files.createDirectories(resolutions());Files.setPosixFilePermissions(resolutions(),PosixFilePermissions.fromString("rwx------"));}catch(UnsupportedOperationException e){}
+        Properties proof=new Properties();proof.setProperty("schema","4");
+        proof.setProperty("txId",current.getProperty("txId"));proof.setProperty("recordDigest",recordDigest(current));
+        proof.setProperty("card",card);proof.setProperty("observedSnapshot",ProfileLifecycleGuard.fingerprint(after));
+        proof.setProperty("disposition","verified_observed_unchanged");proof.setProperty("remoteOutcome","original_response_unknown");
+        proof.setProperty("verification","exact_before_inventory");proof.setProperty("reviewedAt",Long.toString(System.currentTimeMillis()));
         persist(resolutions().resolve(current.getProperty("txId")+".properties").toFile(),proof);
         return true;
     }

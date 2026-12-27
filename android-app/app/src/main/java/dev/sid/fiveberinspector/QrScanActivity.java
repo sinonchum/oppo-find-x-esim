@@ -395,7 +395,7 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
     shape.setColor(primary ? MainActivity.ACCENT : MainActivity.BG);
     shape.setCornerRadius(dp(14));
     if (!primary)
-      shape.setStroke(dp(1), 0xffddddda);
+      shape.setStroke(dp(1), MainActivity.LINE);
     button.setBackground(shape);
     button.setStateListAnimator(null);
     button.setElevation(0);

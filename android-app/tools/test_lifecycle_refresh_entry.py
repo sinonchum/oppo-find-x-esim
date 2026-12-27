@@ -160,7 +160,7 @@ with tempfile.TemporaryDirectory() as tmp:
  private final Map<String,Object>''')
     (dest/'LifecycleRefreshEntryTest.java').write_text(native_fixture)
     (dest/'JSONObject.java').write_text(protocol_json)
-    runner=(src/'PhoneProfileLifecycle.java').read_text().replace('"/data/local/tmp/fiveber-lpac-lab"','System.getProperty("fixture.root")')
+    runner=(src/'PhoneProfileLifecycle.java').read_text().replace('"/data/local/tmp/oppo-find-x-esim-lpac"','System.getProperty("fixture.root")')
     (dest/'PhoneProfileLifecycle.java').write_text(runner)
     subprocess.run([str(java/'javac'),'-d',tmp,*map(str,dest.rglob('*.java'))],check=True)
     for scenario in ['native-success','native-rejected']:

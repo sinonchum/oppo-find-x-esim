@@ -981,7 +981,7 @@ public final class MainActivity extends Activity {
     add(text(profileName(p),28,TEXT,false),28);add(text(selectedIccid),6);
     boolean enabled="enabled".equalsIgnoreCase(p.optString("state"));boolean disabled="disabled".equalsIgnoreCase(p.optString("state"));
     Switch toggle=new Switch(this);toggle.setText(s(R.string.ui_use_this_esim));toggle.setTextSize(20);toggle.setTextColor(ON_TONAL);toggle.setPadding(dp(20),dp(18),dp(20),dp(18));toggle.setMinHeight(dp(80));toggle.setBackground(rounded(TONAL,24));toggle.setChecked(enabled);toggle.setContentDescription(s(R.string.ui_use_this_esim));
-    toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(darkTheme?0xffffdbcC:Color.WHITE));toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{ACCENT,MUTED}));
+    toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{ACCENT,MUTED}));
     boolean canEdit=backend!=null&&inventory.optBoolean("writeQualified",false)&&!getPreferences(0).getBoolean("pending",false);
     availability(toggle,canEdit&&((enabled&&p.optBoolean("canDisable",false))||(disabled&&p.optBoolean("canEnable",false))));taskControls.add(toggle);
     toggle.setOnClickListener(button->{toggle.setChecked(enabled);if(detailCurrent())prepare(enabled?"disable":"switch",selectedProfile,"");});add(toggle,28);
@@ -1050,7 +1050,7 @@ public final class MainActivity extends Activity {
   private GradientDrawable rounded(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
   private void ripple(View v){android.util.TypedValue value=new android.util.TypedValue();getTheme().resolveAttribute(android.R.attr.selectableItemBackground,value,true);v.setBackgroundResource(value.resourceId);}
   private void availability(View control,boolean allowed){controlAvailability.put(control,allowed);control.setEnabled(allowed&&!OPERATIONS.running());control.setAlpha(control.isEnabled()?1f:.45f);}
-  private void applyPalette(){darkTheme=getPreferences(0).getBoolean("darkTheme",(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES);BG=darkTheme?0xff1a120e:0xfffff8f5;SURFACE=darkTheme?0xff261c17:0xfff5eae4;TEXT=darkTheme?0xfff6e5da:0xff292019;MUTED=darkTheme?0xffdbc1b2:0xff6c5b51;ACCENT=darkTheme?0xffffb596:0xffa9431d;LINE=darkTheme?0xff584136:0xffe5d4c9;TONAL=darkTheme?0xff7c2d0c:0xffffdbcc;ON_TONAL=darkTheme?0xffffdbcc:0xff3a0c00;ERROR=darkTheme?0xffffb4aa:0xffa52c2a;getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(darkTheme?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+  private void applyPalette(){darkTheme=getPreferences(0).getBoolean("darkTheme",(getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES);BG=darkTheme?0xff0f172a:0xfff8fafc;SURFACE=darkTheme?0xff1e293b:0xffffffff;TEXT=darkTheme?0xfff8fafc:0xff0f172a;MUTED=darkTheme?0xff94a3b8:0xff475569;ACCENT=darkTheme?0xff60a5fa:0xff2563eb;LINE=darkTheme?0xff334155:0xffe2e8f0;TONAL=darkTheme?0xff1e3a8a:0xffdbeafe;ON_TONAL=darkTheme?0xffdbeafe:0xff1e3a8a;ERROR=darkTheme?0xfffca5a5:0xffdc2626;getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);getWindow().getDecorView().setSystemUiVisibility(darkTheme?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
   private final class Sheet {
     final Dialog dialog = new Dialog(MainActivity.this);
     final LinearLayout body = new LinearLayout(MainActivity.this);
@@ -2026,7 +2026,7 @@ public final class MainActivity extends Activity {
     b.setText(label);
     b.setTextSize(14);
     b.setAllCaps(false);
-    b.setTextColor(primary ? (darkTheme?0xff5c1b00:Color.WHITE) : TEXT);
+    b.setTextColor(primary ? (darkTheme?0xff0f172a:Color.WHITE) : TEXT);
     b.setMinHeight(dp(52));
     b.setPadding(dp(12), dp(10), dp(12), dp(10));
     GradientDrawable d = new GradientDrawable();

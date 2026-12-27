@@ -112,11 +112,17 @@ public final class ProfileUserService extends IProfileService.Stub {
             java.util.List<ProfileLifecycleGuard.Row> policyRows=PortableProfileLifecycle.rows(entries);
             FiveberReaderSelector.Target finalCard=FiveberReaderSelector.discover();
             if(!target.identityHash.equals(finalCard.identityHash)||!target.reader.equals(finalCard.reader))throw new SecurityException("Card changed during inventory");
-            if(previousUnconfirmed&&!isolated&&EnrolledWritePolicy.isAllowed(target.identityHash)
-                    &&LifecycleObservedOutcome.proves(record.read(),policyRows)){
-                step="lifecycle-observation";
-                ReadOnlyRecovery.requireReviewQuiescent();
-                lifecycleObservationVerified=record.verifyObservedLifecycle(target.identityHash,policyRows);
+            if(previousUnconfirmed&&!isolated&&EnrolledWritePolicy.isAllowed(target.identityHash)){
+                java.util.Properties intent=record.read();
+                if(LifecycleObservedOutcome.proves(intent,policyRows)){
+                    step="lifecycle-observation";
+                    ReadOnlyRecovery.requireReviewQuiescent();
+                    lifecycleObservationVerified=record.verifyObservedLifecycle(target.identityHash,policyRows);
+                }else if(LifecycleObservedOutcome.unchanged(intent,policyRows)){
+                    step="lifecycle-unchanged";
+                    ReadOnlyRecovery.requireReviewQuiescent();
+                    lifecycleObservationVerified=record.verifyObservedUnchangedLifecycle(target.identityHash,policyRows);
+                }
                 previousUnconfirmed=record.requiresReconciliation();
             }
             boolean writeQualified=EnrolledWritePolicy.isAllowed(target.identityHash)&&!isolated&&!previousUnconfirmed;

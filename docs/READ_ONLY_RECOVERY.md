@@ -20,8 +20,12 @@ For an earlier enable/disable operation, the app can automatically confirm the
 result only when two stable reads of the original card match the recorded
 target, intended state and complete before-inventory transition. It writes a
 separate durable observation receipt and retains the original unknown record.
-Reading a vaguely similar list, an empty card or a different card is not enough.
-Downloads, rename and delete are not automatically inferred by this path.
+If those same checks instead show the complete original inventory unchanged,
+the app records that the requested change did not take effect and restores
+management. That observation is not treated as success and never retries the
+command. Reading a vaguely similar list, an empty card or a different card is
+not enough. Downloads, rename and delete are not automatically inferred by
+this path.
 
 Enabling or disabling a profile can refresh the SIM and invalidate its old
 logical channel. If an independent read proves the exact change and a fresh

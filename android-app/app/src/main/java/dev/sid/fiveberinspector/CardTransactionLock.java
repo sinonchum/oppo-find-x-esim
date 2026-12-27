@@ -36,7 +36,6 @@ public final class CardTransactionLock {
   if(Files.exists(marker,LinkOption.NOFOLLOW_LINKS)){
    if(!readOnly)throw new SecurityException("Persistent worker quarantine");
    validateMarker(marker);
-   quarantined=true;
   }
   opened=new RandomAccessFile(file,"rw");
   try {Files.setPosixFilePermissions(file.toPath(),PosixFilePermissions.fromString("rw-------"));}catch (UnsupportedOperationException os) {}

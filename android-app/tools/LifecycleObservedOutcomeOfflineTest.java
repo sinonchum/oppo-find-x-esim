@@ -23,6 +23,12 @@ public final class LifecycleObservedOutcomeOfflineTest {
             Properties p=intent(operation,before);
             check(LifecycleObservedOutcome.proves(p,after),"Exact full transition can be proved: "+operation);
             check(!LifecycleObservedOutcome.proves(p,before),"Readable unchanged state is not success");
+            check(LifecycleObservedOutcome.unchanged(p,before),"Stable original inventory proves the requested change did not apply: "+operation);
+            check(!LifecycleObservedOutcome.unchanged(p,after),"A completed transition is not an unchanged observation");
+            check(LifecycleObservedOutcome.unchanged(p,List.of(before.get(1),before.get(0))),"Inventory order is irrelevant to an unchanged observation");
+            check(!LifecycleObservedOutcome.unchanged(p,List.of(before.get(0))),"Missing unrelated profile cannot prove an unchanged card");
+            var renamed=new ProfileLifecycleGuard.Row(TWO,before.get(1).enabled,"changed","Provider","Profile");
+            check(!LifecycleObservedOutcome.unchanged(p,List.of(before.get(0),renamed)),"Unrelated metadata change cannot prove an unchanged card");
             check(LifecycleObservedOutcome.proves(p,List.of(after.get(1),after.get(0))),"Inventory order is irrelevant to the transition");
             check(!LifecycleObservedOutcome.proves(p,List.of(after.get(0))),"Missing unrelated profile fails");
             var changed=new ProfileLifecycleGuard.Row(TWO,false,"changed","Provider","Profile");
@@ -34,14 +40,20 @@ public final class LifecycleObservedOutcomeOfflineTest {
         }
         Properties enable=intent("enable",rows(false,false));
         check(LifecycleObservedOutcome.proves(enable,rows(true,false)),"Enable from no active profile");
+        check(LifecycleObservedOutcome.unchanged(enable,rows(false,false)),"Enable that left every profile disabled is unchanged");
         for(String operation:List.of("rename","download","delete","lifecycle")){
             Properties unsupported=new Properties();unsupported.putAll(enable);unsupported.setProperty("operation",operation);
             check(!LifecycleObservedOutcome.proves(unsupported,rows(true,false)),"No inference for "+operation);
+            check(!LifecycleObservedOutcome.unchanged(unsupported,rows(false,false)),"No unchanged inference for "+operation);
         }
         for(String status:List.of("verified","not_completed","idle")){
             Properties done=new Properties();done.putAll(enable);done.setProperty("status",status);
             check(!LifecycleObservedOutcome.proves(done,rows(true,false)),"Completed records are not reinterpreted");
+            check(!LifecycleObservedOutcome.unchanged(done,rows(false,false)),"Completed records are not reclassified as unchanged");
         }
+        Properties missingTarget=intent("enable",rows(false,true));
+        missingTarget.setProperty("target",IntentDigests.of("3234567890123456789"));
+        check(!LifecycleObservedOutcome.unchanged(missingTarget,rows(false,true)),"Unchanged proof still requires the committed target");
         Path root=Files.createTempDirectory("exact-lifecycle-");
         for(String scenario:List.of("exact","wrong-card","unchanged","metadata","other-unknown","pending","missing-history","mismatched-history")){
             Path dir=Files.createDirectory(root.resolve(scenario));OperationJournal journal=new OperationJournal(dir.toFile());
@@ -66,6 +78,35 @@ public final class LifecycleObservedOutcomeOfflineTest {
                 check(!reopened.verifyObservedLifecycle(CARD,after),"Receipt is not overwritten");
                 Path receipt=dir.resolve("resolutions/"+tx+".properties");Properties bad=new Properties();try(var in=Files.newInputStream(receipt)){bad.load(in);}bad.setProperty("recordDigest",OTHER);persist(receipt,bad);
                 boolean rejected=false;try{reopened.requiresReconciliation();}catch(java.io.IOException expected){rejected=true;}check(rejected,"Mismatched proof fails closed");
+            }
+        }
+        Path unchangedRoot=Files.createTempDirectory("unchanged-lifecycle-");
+        for(String scenario:List.of("unchanged","wrong-card","success","metadata","other-unknown","pending","missing-history","mismatched-history","download")){
+            Path dir=Files.createDirectory(unchangedRoot.resolve(scenario));OperationJournal journal=new OperationJournal(dir.toFile());
+            List<ProfileLifecycleGuard.Row> before=rows(false,true),after=before;
+            String operation=scenario.equals("download")?"download":"enable";
+            journal.begin(new OperationJournal.Binding(operation,CARD,IntentDigests.of(ONE),ProfileLifecycleGuard.fingerprint(before),IntentDigests.of("")));journal.finish("unknown");
+            Properties original=journal.read();String tx=original.getProperty("txId");Path history=dir.resolve("history/"+tx+".properties");
+            byte[] current=Files.readAllBytes(dir.resolve("operation.properties")),past=Files.readAllBytes(history);
+            if(scenario.equals("pending"))Files.writeString(dir.resolve("history/other.pending"),"interrupted");
+            if(scenario.equals("missing-history"))Files.delete(history);
+            if(scenario.equals("mismatched-history")){Properties changed=journal.read();changed.setProperty("startedAt","1");persist(history,changed);}
+            if(scenario.equals("other-unknown")){Properties other=journal.read();String id=UUID.randomUUID().toString();other.setProperty("txId",id);persist(dir.resolve("history/"+id+".properties"),other);}
+            if(scenario.equals("success"))after=rows(true,false);
+            if(scenario.equals("metadata"))after=List.of(row(ONE,false),new ProfileLifecycleGuard.Row(TWO,true,"changed","Provider","Profile"));
+            boolean result=false;try{result=journal.verifyObservedUnchangedLifecycle(scenario.equals("wrong-card")?OTHER:CARD,after);}catch(java.io.IOException failClosed){}
+            check(result==scenario.equals("unchanged"),"Only a stable original inventory receives an unchanged receipt: "+scenario);
+            check(Arrays.equals(current,Files.readAllBytes(dir.resolve("operation.properties"))),"Original unknown current bytes retained after unchanged observation");
+            if(!scenario.matches("missing-history|mismatched-history"))check(Arrays.equals(past,Files.readAllBytes(history)),"Original unknown history bytes retained after unchanged observation");
+            check(journal.requiresReconciliation()!=scenario.equals("unchanged"),"Only proven unchanged inventory unblocks: "+scenario);
+            if(result){
+                check("verified_unchanged".equals(journal.statusAfterReadOnlyReconciliation()),"Unchanged observation is not reported as a successful enable");
+                check("unknown".equals(journal.read().getProperty("status")),"Original unknown outcome is never rewritten");
+                OperationJournal reopened=new OperationJournal(dir.toFile());check(!reopened.requiresReconciliation(),"Unchanged receipt survives restart");
+                check(!reopened.verifyObservedUnchangedLifecycle(CARD,after),"Unchanged receipt is not overwritten");
+                check(!reopened.verifyObservedLifecycle(CARD,rows(true,false)),"A later success cannot overwrite an unchanged receipt");
+                Path receipt=dir.resolve("resolutions/"+tx+".properties");Properties bad=new Properties();try(var in=Files.newInputStream(receipt)){bad.load(in);}bad.setProperty("recordDigest",OTHER);persist(receipt,bad);
+                boolean rejected=false;try{reopened.requiresReconciliation();}catch(java.io.IOException expected){rejected=true;}check(rejected,"Mismatched unchanged proof fails closed");
             }
         }
         System.out.println("PASS "+checks+" exact lifecycle observation and immutable journal assertions (synthetic card I/O)");
